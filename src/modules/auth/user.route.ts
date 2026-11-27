@@ -3,6 +3,7 @@ import { userController } from "./user.controller";
 
 const router = Router() 
 
-router.post("/" , userController.createUser)
+router.post("/signup" , userController.createUser)
+router.post("/login", userController.loginUser)
 
 export const userRoute = router

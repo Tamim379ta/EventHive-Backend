@@ -6,7 +6,8 @@ const app = express();
 app.use(express.json())
 app.use(express.text())
 
-app.use("/api/v1/auth/signup", userRoute )
+app.use("/api/v1/auth", userRoute )
+
 
 
 app.get("/", (req: Request, res: Response) => {
