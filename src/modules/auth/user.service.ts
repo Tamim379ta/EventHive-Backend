@@ -1,12 +1,20 @@
+import bcrypt from 'bcryptjs';
 import { pool } from '../../config/db';
 import type { IUser } from "./user.interface";
+import jwt from "jsonwebtoken"
+import config from '../../config/env';
 
 const createUserInToDB = async (payload: IUser) => {
     const { name, email, password, role } = payload
 
+
+    const hashPass = await bcrypt.hash(password, 10)
+
     const result = await pool.query(`
         INSERT INTO users (name,email,password,role) VALUES ($1,$2,$3,$4) RETURNING *
-        `, [name, email, password, role])
+        `, [name, email, hashPass, role])
+
+    delete result.rows[0].password
 
     return result
 }
@@ -25,13 +33,25 @@ const loginUser = async (payload: {
         `, [email])
 
     if (user.rowCount === 0) {
-        return "Invalid credentials"
+        throw new Error("Invalid credentials")
+    }
+    const matchPassword = await bcrypt.compare(password, user.rows[0].password);
+    if (!matchPassword) {
+        throw new Error("Invalid credentials")
     }
 
-    if (password !== user.rows[0].password) {
-        return "Invalid Password"
+    const jwtPayload = {
+        id: user.rows[0].id,
+        name: user.rows[0].name,
+        email: user.rows[0].email,
+        role: user.rows[0].role
     }
-    return user
+
+    const token = jwt.sign(jwtPayload, config.jwt_secret, {
+        expiresIn: "1d",
+    })
+    delete user.rows[0].password
+    return { token, user: user.rows[0] }
 }
 
 
