@@ -58,15 +58,24 @@ const updateEventFromDB = async (payload: any, id: number) => {
         updated_at = Now()
 
         WHERE id=$8 RETURNING *
-        ` , [title ?? null, description ?? null, category ?? null, date ?? null, location ?? null, total_seats ?? null, price ?? null,  id])
+        ` , [title ?? null, description ?? null, category ?? null, date ?? null, location ?? null, total_seats ?? null, price ?? null, id])
 
-        return result
+    return result
 
+}
+
+const deleteEventFromDB = async (id: number) => {
+    const result = await pool.query(`
+        DELETE FROM events WHERE id=$1
+        `, [id])
+
+    return result
 }
 
 export const eventService = {
     createEventInToDB,
     getAllEventFromDB,
     getByEventFromDB,
-    updateEventFromDB
+    updateEventFromDB,
+    deleteEventFromDB
 }
