@@ -64,8 +64,31 @@ const getEventById = async (req: Request, res: Response) => {
     }
 };
 
+const updateEventById = async (req: Request, res: Response) => {
+    try {
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id)) {
+            return res.status(400).json({ success: false, message: "Invalid event id" });
+        }
+
+        const result = await eventService.updateEventFromDB(req.body , id);
+
+
+        res.status(200).json({
+            success: true,
+            message: "Event update successfully",
+            data: result.rows[0],
+        });
+    } catch (error: any) {
+        console.error(error);
+        res.status(500).json({ success: false, message: "Something went wrong" });
+    }
+}
+
 export const eventController = {
     postEvent,
     getAllEvent,
-    getEventById
+    getEventById,
+    updateEventById
 }
