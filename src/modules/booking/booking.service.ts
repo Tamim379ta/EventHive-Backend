@@ -53,8 +53,24 @@ const getUserBookingsFromDB = async (attendee_id: number) => {
     return result.rows;
 };
 
+const cancelUserBookingsFromDB = async (attendee_id: number, booking_id: number) => {
+    const result = await pool.query(
+        `
+        UPDATE bookings
+        SET status = 'cancelled',
+            updated_at = NOW()
+        WHERE id = $1 AND attendee_id = $2
+        RETURNING *
+        `,
+        [booking_id, attendee_id]
+    );
+
+    return result.rows[0];
+};
+
 export const bookingsService = {
     createABookingInToDB,
     findEventFromDB,
-    getUserBookingsFromDB
+    getUserBookingsFromDB,
+    cancelUserBookingsFromDB
 }
