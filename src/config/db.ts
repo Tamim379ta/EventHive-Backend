@@ -42,6 +42,19 @@ export const initDB = async () => {
             `)
 
 
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS bookings(
+            id SERIAL PRIMARY KEY,
+            event_id INTEGER NOT NULL REFERENCES events(id),
+            attendee_id INTEGER NOT NULL REFERENCES users(id),
+            tickets_booked INTEGER NOT NULL CHECK (tickets_booked > 0),
+            total_price NUMERIC(10,2) NOT NULL ,
+            status VARCHAR(20) DEFAULT 'confirmed' NOT NULL,
+            created_at TIMESTAMP DEFAULT NOW(),
+            updated_at TIMESTAMP DEFAULT NOW()
+            )
+            `)
+
         console.log("Database connected successfully");
     } catch (error) {
         console.error("Error connecting to database:", error);

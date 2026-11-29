@@ -13,6 +13,7 @@ export const auth = (req: Request, res: Response, next: NextFunction) => {
             id: number;
             name: string;
             email: string;
+            role: string;
         };
         req.user = decoded;
         next();
