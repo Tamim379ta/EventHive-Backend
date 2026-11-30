@@ -73,36 +73,35 @@ const getEventById = async (req: Request, res: Response) => {
 const updateEventById = async (req: Request, res: Response) => {
     try {
         const id = Number(req.params.id);
-        const userId = req.user!.id
-        if (id !== userId) {
-            throw new AppError("You are not the owner", 403)
+        const userId = req.user!.id;
+
+        if (!Number.isInteger(id) || id <= 0) {
+            throw new AppError("Invalid event id", 400);
         }
 
-        const userRole = req.user?.role
-        if (userRole !== "organizer") {
-            throw new AppError("Unauthorized access", 403)
-
+        if (req.user!.role !== "organizer") {
+            throw new AppError("Unauthorized access", 403);
         }
 
-        if (!Number.isInteger(id)) {
-            throw new AppError("Invalid event id", 400)
+        const { total_seats } = req.body;
+        if (total_seats !== undefined && (!Number.isInteger(total_seats) || total_seats <= 0)) {
+            throw new AppError("total_seats must be a positive integer", 400);
         }
 
-        const result = await eventService.updateEventFromDB(req.body, id);
+        const result = await eventService.updateEventFromDB(req.body, id, userId);
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
-            message: "Event update successfully",
-            data: result.rows[0],
+            message: "Event updated successfully",
+            data: result,
         });
     } catch (error: any) {
-        console.error(error);
-        res.status(error.statusCode || 400).json({
+        return res.status(error.statusCode || 500).json({
             success: false,
-            message: error.message || "Something went wrong"
+            message: error.message || "Something went wrong",
         });
     }
-}
+};
 
 const deleteEventById = async (req: Request, res: Response) => {
     try {
