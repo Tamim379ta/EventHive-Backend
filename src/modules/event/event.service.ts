@@ -52,8 +52,8 @@ const updateEventFromDB = async (payload: any, id: number) => {
         category = COALESCE($3, category),
         date = COALESCE($4, date),
         location = COALESCE($5, location),
-       total_seats = COALESCE($6::int, total_seats),
-       available_seats = COALESCE($6::int, total_seats),
+        total_seats = COALESCE($6::int, total_seats),
+        available_seats = COALESCE($6::int, total_seats),
         price = COALESCE($7, price),
         updated_at = Now()
 

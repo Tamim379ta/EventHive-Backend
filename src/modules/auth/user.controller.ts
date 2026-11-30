@@ -3,6 +3,14 @@ import { userService } from "./user.service";
 
 const createUser = async (req: Request, res: Response) => {
     try {
+        const users = await userService.getAllUserFromDB()
+        const filterUserEmail = users.some(e => e.email === req.body.email)
+        if (filterUserEmail) {
+            return res.status(409).json({
+                success: false,
+                message: "email already registered"
+            })
+        }
         const result = await userService.createUserInToDB(req.body)
         res.status(201).json({
             success: true,
@@ -11,10 +19,10 @@ const createUser = async (req: Request, res: Response) => {
         });
 
     } catch (error: any) {
-        res.status(500).json({
+        res.status(400).json({
             success: false,
-            message: error?.message,
-            error: error,
+            message: "validation failure",
+            error: error?.message,
         });
 
     }
@@ -31,10 +39,10 @@ const loginUser = async (req: Request, res: Response) => {
         });
 
     } catch (error: any) {
-        res.status(401).json({
+        res.status((error.statusCode || 500)).json({
             success: false,
-            message: error?.message,
-            error: error,
+            message: "validation failure",
+            error: error?.message,
         });
 
     }
