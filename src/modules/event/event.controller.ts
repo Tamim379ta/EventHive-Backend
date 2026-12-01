@@ -53,7 +53,7 @@ const getEventById = async (req: Request, res: Response) => {
             return res.status(400).json({ success: false, message: "Invalid event id" });
         }
 
-        const event = await eventService.getByEventFromDB(id);
+        const event = await eventService.getEventByIdFromDB(id);
 
         if (!event) {
             return res.status(404).json({ success: false, message: "Event not found" });
@@ -107,9 +107,11 @@ const deleteEventById = async (req: Request, res: Response) => {
     try {
         const id = Number(req.params.id);
         const userId = req.user!.id
+        const event = await eventService.getEventByIdFromDB(id);
+
         const userRole = req.user?.role
 
-        if (id !== userId) {
+        if (userId !== event?.organizer_id) {
             throw new AppError("You are not the owner", 403)
         }
 

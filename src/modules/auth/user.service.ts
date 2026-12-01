@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { pool } from '../../config/db';
 import type { IUser } from "./user.interface";
-import jwt from "jsonwebtoken"
+import jwt, { type SignOptions } from "jsonwebtoken"
 import config from '../../config/env';
 import { AppError } from '../../utils/AppError';
 
@@ -15,7 +15,7 @@ const createUserInToDB = async (payload: IUser) => {
         INSERT INTO
          users (name,email,password, role) 
          VALUES ($1,$2,$3,  COALESCE($4, 'attendee')) RETURNING *
-        `, [name, email, hashPass ,role ?? null])
+        `, [name, email, hashPass, role ?? null])
 
     delete result.rows[0].password
 
@@ -40,7 +40,7 @@ const loginUser = async (payload: {
     }
     const matchPassword = await bcrypt.compare(password, user.rows[0].password);
     if (!matchPassword) {
-        
+
         throw invalid
     }
 
@@ -52,8 +52,9 @@ const loginUser = async (payload: {
     }
 
     const token = jwt.sign(jwtPayload, config.jwt_secret, {
-        expiresIn: "7d",
-    })
+        expiresIn: config.jwt_expires_in ,
+        
+    } as SignOptions);
     delete user.rows[0].password
     return { token, user: user.rows[0] }
 }
@@ -62,7 +63,7 @@ const getAllUserFromDB = async () => {
     const result = await pool.query(`
         SELECT * FROM users
         `)
-        return result.rows
+    return result.rows
 }
 
 

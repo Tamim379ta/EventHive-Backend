@@ -25,7 +25,7 @@ const getAllEventFromDB = async () => {
     return result.rows
 }
 
-const getByEventFromDB = async (id: number) => {
+const getEventByIdFromDB = async (id: number) => {
     const result = await pool.query(`
       SELECT
       e.*,
@@ -50,7 +50,6 @@ const updateEventFromDB = async (payload: any, id: number, userId: number) => {
     try {
         await client.query("BEGIN");
 
-        // Lock the event row so bookings can't change seats while we calculate
         const eventResult = await client.query(
             `SELECT organizer_id FROM events WHERE id = $1 FOR UPDATE`,
             [id]
@@ -64,7 +63,7 @@ const updateEventFromDB = async (payload: any, id: number, userId: number) => {
             throw new AppError("You are not the owner of this event", 403);
         }
 
-        let newAvailableSeats: number | null = null; // null = leave unchanged
+        let newAvailableSeats: number | null = null; 
 
         if (total_seats !== undefined && total_seats !== null) {
             const soldResult = await client.query(
@@ -137,7 +136,7 @@ const deleteEventFromDB = async (id: number) => {
 export const eventService = {
     createEventInToDB,
     getAllEventFromDB,
-    getByEventFromDB,
+    getEventByIdFromDB,
     updateEventFromDB,
     deleteEventFromDB
 }
