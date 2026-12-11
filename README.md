@@ -6,10 +6,9 @@ EventHive is a backend-focused event management and ticket booking REST API. Use
  
 | | |
 |---|---|
-| **Live API** | `https://your-live-url.com` *(replace with your deployed URL)* |
-| **Base URL** | `https://your-live-url.com/api/v1` |
-| **Interview Video** | [Watch here](https://your-video-link.com) *(replace with your video link)* |
-| **GitHub Repository** | `https://github.com/Tamim379ta/eventhive` *(replace with your repo link)* |
+| **Live API** | [click here](https://event-hive-sigma.vercel.app/)
+| **Interview Video - JWT** | [Watch here](https://drive.google.com/file/d/1XnupTtx67cObJ8emxAP8_mG5eI_Ufigz/view?usp=drive_link)
+| **Interview Video - RBAC** | [Watch here](https://drive.google.com/file/d/1HuYtfN22yNBWsyEWOx5PCuYDo_9lRvWI/view?usp=drive_link) |
  
 ---
  
